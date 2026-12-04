@@ -23,17 +23,20 @@
         .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; }
         
         .card { background: var(--card-bg); padding: 1rem; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border); }
-        .card-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.3rem; }
+        .card-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; border-bottom: 2px solid var(--border); padding-bottom: 0.35rem; gap: 0.5rem; flex-wrap: wrap; }
         h2 { font-size: 1rem; color: var(--text); }
 
-        .form-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-        .form-column { display: flex; flex-direction: column; gap: 0.5rem; }
-        .col-header { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary); font-weight: 700; }
-        .form-group { display: flex; flex-direction: column; gap: 0.2rem; }
+        /* 2-Column Row-Paired Form Grid */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem 0.75rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
         
-        label { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
-        input, select { padding: 0.4rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.82rem; outline: none; width: 100%; }
+        label { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .eval-hint { font-weight: 700; color: var(--primary); font-size: 0.7rem; margin-left: 0.25rem; }
+        
+        input, select { padding: 0.42rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.82rem; outline: none; width: 100%; transition: border-color 0.15s; background: #fff; }
         input:focus, select:focus { border-color: var(--primary); }
+        input:disabled { background-color: #f1f5f9; color: var(--muted); cursor: not-allowed; }
+        input.math-input { font-variant-numeric: tabular-nums; }
 
         /* Chart Controls Inline */
         .chart-controls { display: flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--muted); }
@@ -49,22 +52,49 @@
         .emi-label { font-size: 0.68rem; font-weight: 700; margin-top: 0.2rem; }
         .divider { width: 1px; height: 2.2rem; background-color: #cbd5e1; }
 
-        /* Breakdown items */
-        .results-list { display: flex; flex-direction: column; gap: 0.3rem; }
-        .result-item { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.15rem 0; }
+        /* Two-Stage Breakdown List */
+        .results-list { display: flex; flex-direction: column; gap: 0.28rem; }
+        .result-item { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.14rem 0; }
         .result-item.sub { padding-left: 0.5rem; color: var(--muted); border-left: 2px solid var(--border); }
-        .result-item.total { border-top: 1px solid var(--border); padding-top: 0.4rem; font-weight: 700; }
-        .result-val { font-weight: 600; }
+        .result-item.subtotal { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 0.35rem 0; margin: 0.2rem 0; font-weight: 700; color: var(--primary); }
+        .result-item.total { border-top: 1.5px solid #cbd5e1; padding-top: 0.42rem; margin-top: 0.2rem; font-weight: 700; }
+        .result-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+        .result-item.subtotal .result-val, .result-item.total .result-val { font-weight: 700; }
 
         /* Savings Box */
-        .highlight-box { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.6rem; margin-top: 0.6rem; display: flex; justify-content: space-between; align-items: center; }
+        .highlight-box { background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 0.6rem; margin-top: 0.65rem; display: flex; justify-content: space-between; align-items: center; }
         .highlight-box.negative { background-color: #fef2f2; border-color: #fecaca; }
 
-        .chart-container { position: relative; width: 100%; height: 260px; }
+        .chart-container { position: relative; width: 100%; height: 250px; }
+
+        /* Table Multi-Select Dropdown & Table Styles */
+        .col-picker { position: relative; display: inline-block; }
+        .col-picker-btn { padding: 0.28rem 0.6rem; font-size: 0.74rem; font-weight: 600; color: var(--text); background: #f1f5f9; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; display: flex; align-items: center; gap: 0.35rem; }
+        .col-picker-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .col-picker-menu { display: none; position: absolute; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.12); padding: 0.45rem; z-index: 30; min-width: 195px; flex-direction: column; gap: 0.25rem; }
+        .col-picker-menu.open { display: flex; }
+        .col-option { display: flex; align-items: center; gap: 0.45rem; font-size: 0.76rem; color: var(--text); padding: 0.25rem 0.35rem; border-radius: 4px; cursor: pointer; user-select: none; }
+        .col-option:hover { background: #f8fafc; }
+        .col-option input[type="checkbox"] { width: auto; accent-color: var(--primary); cursor: pointer; }
+
+        .table-wrapper { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+        th, td { padding: 0.48rem 0.6rem; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th:first-child, td:first-child { text-align: left; font-weight: 700; }
+        th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+        tr.active-tenure-row { background: #eff6ff; font-weight: 600; }
+        tr.active-tenure-row td:first-child { color: var(--primary); }
+        .pos-val { color: var(--success); font-weight: 600; }
+        .neg-val { color: var(--danger); font-weight: 600; }
+        .empty-table-msg { text-align: center; color: var(--muted); font-size: 0.8rem; padding: 1rem 0; }
 
         @media (max-width: 768px) {
             .top-grid { grid-template-columns: 1fr; }
+            .form-grid { gap: 0.45rem 0.5rem; }
+            label { font-size: 0.7rem; }
+            input, select { padding: 0.38rem 0.4rem; font-size: 0.8rem; }
             .chart-container { height: 220px; }
+            th, td { padding: 0.4rem 0.45rem; font-size: 0.74rem; }
         }
     </style>
 </head>
@@ -74,29 +104,63 @@
     <div class="top-grid">
         <!-- Input Form -->
         <div class="card">
-            <div class="card-header-flex"><h2>Loan Details</h2></div>
-            <form id="calcForm" class="form-layout">
-                <div class="form-column">
-                    <div class="col-header">Primary</div>
-                    <div class="form-group"><label>Displayed Price (₹)</label><input type="number" id="displayedPrice" value="79999" step="any" required></div>
-                    <div class="form-group"><label>Item Name</label><input type="text" id="itemName" placeholder="Smartphone"></div>
-                    <div class="form-group"><label>Payer Name</label><input type="text" id="payer" placeholder="Self"></div>
-                    <div class="form-group"><label>Tenure (Months)</label><input type="number" id="tenure" value="12" min="0" max="120" required></div>
-                    <div class="form-group"><label>Interest Rate (% p.a.)</label><input type="number" id="interestRate" value="17" step="0.01" required></div>
+            <div class="card-header-flex">
+                <h2>Loan Details</h2>
+                <span style="font-size: 0.68rem; color: var(--muted);">Supports +, -, *, /</span>
+            </div>
+            <form id="calcForm" class="form-grid" onsubmit="return false;">
+                <!-- Row 1: Item Name, Payer Name -->
+                <div class="form-group">
+                    <label for="itemName">Item Name</label>
+                    <input type="text" id="itemName" placeholder="Smartphone">
+                </div>
+                <div class="form-group">
+                    <label for="payer">Payer Name</label>
+                    <input type="text" id="payer" placeholder="Self">
                 </div>
 
-                <div class="form-column">
-                    <div class="col-header">Advanced</div>
-                    <div class="form-group"><label>Principal (₹)</label><input type="number" id="principal" value="79999" step="any" required></div>
-                    <div class="form-group"><label>Loan Type</label>
-                        <select id="loanType">
-                            <option value="EMI">EMI (PMT)</option>
-                            <option value="Y">Flat (Y)</option>
-                        </select>
-                    </div>
-                    <div class="form-group"><label>GST (%) on Interest</label><input type="number" id="gstRate" value="18" step="0.01"></div>
-                    <div class="form-group"><label>Processing Fee (₹)</label><input type="number" id="processingFee" value="299" step="any"></div>
-                    <div class="form-group"><label>Extra Charges (₹)</label><input type="number" id="additionalCharges" value="0" step="any"></div>
+                <!-- Row 2: Displayed Price, Principal (After discounts) -->
+                <div class="form-group">
+                    <label for="displayedPrice">Displayed Price (₹)<span class="eval-hint" id="hint_displayedPrice"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="displayedPrice" value="79999" required>
+                </div>
+                <div class="form-group">
+                    <label for="principal" id="principalLabel">Principal (After discounts) (₹)<span class="eval-hint" id="hint_principal"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="principal" value="79999" required>
+                </div>
+
+                <!-- Row 3: Loan Type, Tenure (Months) -->
+                <div class="form-group">
+                    <label for="loanType">Loan Type</label>
+                    <select id="loanType">
+                        <option value="EMI">EMI (PMT)</option>
+                        <option value="Y">Flat (Y)</option>
+                        <option value="NCE">No-Cost EMI (Direct)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tenure">Tenure (Months)<span class="eval-hint" id="hint_tenure"></span></label>
+                    <input type="text" inputmode="numeric" class="math-input" id="tenure" value="12" required>
+                </div>
+
+                <!-- Row 4: Interest Rate (%), GST % on Interest -->
+                <div class="form-group">
+                    <label for="interestRate" id="rateLabel">Interest Rate (%)<span class="eval-hint" id="hint_interestRate"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="interestRate" value="17" required>
+                </div>
+                <div class="form-group">
+                    <label for="gstRate">GST % on Interest<span class="eval-hint" id="hint_gstRate"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="gstRate" value="18">
+                </div>
+
+                <!-- Row 5: Processing Fee (+GST), Extra Charges (No tax/int) -->
+                <div class="form-group">
+                    <label for="processingFee" title="GST is applied on Processing Fee">Processing Fee (+GST) (₹)<span class="eval-hint" id="hint_processingFee"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="processingFee" value="299">
+                </div>
+                <div class="form-group">
+                    <label for="additionalCharges" title="Flat extra charges or discounts (no interest or GST charged)">Extra Charges (No tax/int) (₹)<span class="eval-hint" id="hint_additionalCharges"></span></label>
+                    <input type="text" inputmode="decimal" class="math-input" id="additionalCharges" value="0">
                 </div>
             </form>
         </div>
@@ -110,7 +174,7 @@
                 <div class="emi-hero-grid">
                     <div class="emi-column">
                         <span class="emi-val" id="resEmi">₹0.00</span>
-                        <span class="emi-label" style="color:var(--primary);">Bank EMI</span>
+                        <span class="emi-label" style="color:var(--primary);" id="resEmiLabel">Bank EMI</span>
                     </div>
                     <div class="divider"></div>
                     <div class="emi-column">
@@ -121,12 +185,24 @@
             </div>
 
             <div class="results-list">
-                <div class="result-item sub"><span>Base Principal</span><span class="result-val" id="resPrincipal">₹0.00</span></div>
-                <div class="result-item sub"><span>Total Interest</span><span class="result-val" id="resInterest">₹0.00</span></div>
+                <!-- Stage 1: Bank Tally (Before GST & Fees) -->
+                <div class="result-item sub"><span id="rowPrincipalLabel">Base Principal</span><span class="result-val" id="resPrincipal">₹0.00</span></div>
+                <div class="result-item sub"><span id="rowInterestLabel">Interest</span><span class="result-val" id="resInterest">₹0.00</span></div>
+                
+                <div class="result-item subtotal">
+                    <span id="rowBankTotalLabel">Total Billed by Bank (Pre-Tax)</span>
+                    <span class="result-val" id="resBankTotal">₹0.00</span>
+                </div>
+
+                <!-- Stage 2: Taxes, Fees & Net User Outflow -->
                 <div class="result-item sub"><span>GST on Interest</span><span class="result-val" id="resTaxInterest">₹0.00</span></div>
                 <div class="result-item sub"><span>Processing Fee + GST</span><span class="result-val" id="resProcFee">₹0.00</span></div>
-                <div class="result-item sub"><span>Extra Charges</span><span class="result-val" id="resAddCharges">₹0.00</span></div>
-                <div class="result-item total"><span>Total Outflow</span><span class="result-val" id="resTotalOutflow">₹0.00</span></div>
+                <div class="result-item sub"><span>Extra Charges (Net)</span><span class="result-val" id="resAddCharges">₹0.00</span></div>
+                
+                <div class="result-item total">
+                    <span>Total Outflow (Net Paid)</span>
+                    <span class="result-val" id="resTotalOutflow">₹0.00</span>
+                </div>
             </div>
 
             <div class="highlight-box" id="savingsContainer">
@@ -153,40 +229,177 @@
             <canvas id="savingsChart"></canvas>
         </div>
     </div>
+
+    <!-- Customizable Tenure Comparison Table -->
+    <div class="card">
+        <div class="card-header-flex">
+            <h2>Tenure Comparison Table</h2>
+            <div class="col-picker" id="colPicker">
+                <button type="button" class="col-picker-btn" id="colPickerBtn">
+                    <span>Select Columns</span>
+                    <span id="colCountBadge" style="background:var(--primary);color:#fff;border-radius:10px;padding:0 5px;font-size:0.65rem;">0</span>
+                    <span>▾</span>
+                </button>
+                <div class="col-picker-menu" id="colPickerMenu">
+                    <label class="col-option"><input type="checkbox" value="emi"> Bank EMI</label>
+                    <label class="col-option"><input type="checkbox" value="effectiveEmi"> Effective Payment</label>
+                    <label class="col-option"><input type="checkbox" value="principal"> Base Principal</label>
+                    <label class="col-option"><input type="checkbox" value="totalInterest"> Interest</label>
+                    <label class="col-option"><input type="checkbox" value="bankTotal"> Bank Billed (Pre-Tax)</label>
+                    <label class="col-option"><input type="checkbox" value="taxInterest"> GST on Interest</label>
+                    <label class="col-option"><input type="checkbox" value="procCost"> Processing + GST</label>
+                    <label class="col-option"><input type="checkbox" value="addCharges"> Extra Charges</label>
+                    <label class="col-option"><input type="checkbox" value="totalOutflow"> Total Outflow</label>
+                    <label class="col-option"><input type="checkbox" value="savings"> Overall Savings</label>
+                </div>
+            </div>
+        </div>
+        <div class="table-wrapper" id="comparisonTableContainer">
+            <div class="empty-table-msg">Choose items from "Select Columns" above to view a month-by-month comparison table.</div>
+        </div>
+    </div>
 </div>
 
 <script>
     let chartInstance = null;
     const STORAGE_KEY = 'emi_calc_saved_data';
+    const TABLE_COLS_KEY = 'emi_calc_table_cols';
 
-    // Elements
     const dispPriceEl = document.getElementById('displayedPrice');
     const principalEl = document.getElementById('principal');
-    const form = document.getElementById('calcForm');
+    const loanTypeEl = document.getElementById('loanType');
 
-    // Persistence: Load Saved Data
+    const COLUMN_DEFS = {
+        emi: { label: 'Bank EMI', isCurrency: true, naOnZero: true },
+        effectiveEmi: { label: 'Effective EMI', isCurrency: true, naOnZero: true },
+        principal: { label: 'Principal', isCurrency: true },
+        totalInterest: { label: 'Interest', isCurrency: true },
+        bankTotal: { label: 'Bank Billed', isCurrency: true },
+        taxInterest: { label: 'GST on Int.', isCurrency: true },
+        procCost: { label: 'Proc. + GST', isCurrency: true },
+        addCharges: { label: 'Extra Charges', isCurrency: true },
+        totalOutflow: { label: 'Total Outflow', isCurrency: true },
+        savings: { label: 'Savings', isCurrency: true, colorSign: true }
+    };
+
+    function evalMath(expr) {
+        if (typeof expr === 'number') return isFinite(expr) ? expr : 0;
+        if (!expr || typeof expr !== 'string') return 0;
+        let cleaned = expr.replace(/,/g, '').trim();
+        if (!cleaned) return 0;
+        cleaned = cleaned.replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)');
+        if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) {
+            const fallback = parseFloat(cleaned);
+            return isFinite(fallback) ? fallback : 0;
+        }
+        try {
+            const result = Function('"use strict"; return (' + cleaned + ')')();
+            return (typeof result === 'number' && isFinite(result)) ? result : 0;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    const lastValidValues = {};
+
+    function getNumericValue(id) {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const raw = el.value;
+        const evaluated = evalMath(raw);
+        const hintEl = document.getElementById('hint_' + id);
+        const hasOperator = /[+\-*/()%]/.test(raw.replace(/^\s*-/, ''));
+
+        if (evaluated !== null) {
+            lastValidValues[id] = evaluated;
+            if (hintEl) {
+                if (hasOperator && raw.trim() !== '') {
+                    const formatted = Number.isInteger(evaluated) ? evaluated : parseFloat(evaluated.toFixed(2));
+                    hintEl.innerText = `= ${formatted}`;
+                } else {
+                    hintEl.innerText = '';
+                }
+            }
+            return evaluated;
+        } else {
+            return lastValidValues[id] !== undefined ? lastValidValues[id] : 0;
+        }
+    }
+
     function loadSavedValues() {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
         Object.keys(saved).forEach(id => {
             const el = document.getElementById(id);
             if (el) el.value = saved[id];
         });
+
+        const savedCols = JSON.parse(localStorage.getItem(TABLE_COLS_KEY) || '[]');
+        document.querySelectorAll('#colPickerMenu input[type="checkbox"]').forEach(cb => {
+            cb.checked = savedCols.includes(cb.value);
+        });
     }
 
-    // Persistence: Save Form & Chart Settings
     function saveValues() {
         const data = {};
-        document.querySelectorAll('input, select').forEach(el => data[el.id] = el.value);
+        document.querySelectorAll('#calcForm input, #calcForm select, .chart-controls input').forEach(el => {
+            if (el.id) data[el.id] = el.value;
+        });
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
 
-    // Dynamic Event Handlers
+    function saveSelectedCols() {
+        const cols = Array.from(document.querySelectorAll('#colPickerMenu input:checked')).map(cb => cb.value);
+        localStorage.setItem(TABLE_COLS_KEY, JSON.stringify(cols));
+        document.getElementById('colCountBadge').innerText = cols.length;
+    }
+
+    // Dropdown toggle
+    const colPickerBtn = document.getElementById('colPickerBtn');
+    const colPickerMenu = document.getElementById('colPickerMenu');
+    colPickerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        colPickerMenu.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+        if (!document.getElementById('colPicker').contains(e.target)) {
+            colPickerMenu.classList.remove('open');
+        }
+    });
+    document.querySelectorAll('#colPickerMenu input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+            saveSelectedCols();
+            calculateAndRender();
+        });
+    });
+
     dispPriceEl.addEventListener('input', () => {
         principalEl.value = dispPriceEl.value;
         calculateAndRender();
     });
 
-    document.querySelectorAll('input, select').forEach(el => {
+    document.querySelectorAll('.math-input').forEach(el => {
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = evalMath(el.value);
+                if (val !== null && /[+\-*/()%]/.test(el.value.replace(/^\s*-/, ''))) {
+                    el.value = Number.isInteger(val) ? val : parseFloat(val.toFixed(4));
+                    if (el.id === 'displayedPrice') principalEl.value = el.value;
+                    calculateAndRender();
+                }
+            }
+        });
+        el.addEventListener('blur', () => {
+            const val = evalMath(el.value);
+            if (val !== null && /[+\-*/()%]/.test(el.value.replace(/^\s*-/, ''))) {
+                el.value = Number.isInteger(val) ? val : parseFloat(val.toFixed(4));
+                if (el.id === 'displayedPrice') principalEl.value = el.value;
+                calculateAndRender();
+            }
+        });
+    });
+
+    document.querySelectorAll('#calcForm input, #calcForm select, .chart-controls input').forEach(el => {
         el.addEventListener('input', () => {
             if (el.id !== 'displayedPrice') calculateAndRender();
         });
@@ -203,22 +416,40 @@
     }
 
     function getLoanStats(tenureMonths) {
-        const dispPrice = parseFloat(dispPriceEl.value) || 0;
-        const principal = parseFloat(principalEl.value) || 0;
-        const ratePAnnum = (parseFloat(document.getElementById('interestRate').value) || 0) / 100;
-        const loanType = document.getElementById('loanType').value;
-        const gstRate = (parseFloat(document.getElementById('gstRate').value) || 0) / 100;
-        const procFee = parseFloat(document.getElementById('processingFee').value) || 0;
-        const addCharges = parseFloat(document.getElementById('additionalCharges').value) || 0;
+        const dispPrice = getNumericValue('displayedPrice');
+        const principal = getNumericValue('principal');
+        const ratePAnnum = getNumericValue('interestRate') / 100;
+        const loanType = loanTypeEl.value;
+        const gstRate = getNumericValue('gstRate') / 100;
+        const procFee = getNumericValue('processingFee');
+        const addCharges = getNumericValue('additionalCharges');
 
         if (tenureMonths === 0 || principal <= 0) {
-            return { emi: 0, effectiveEmi: 0, isZero: true, principal: tenureMonths === 0 ? dispPrice : 0, totalInterest: 0, taxInterest: 0, procCost: 0, addCharges: 0, totalOutflow: tenureMonths === 0 ? dispPrice : 0, savings: 0 };
+            const base = tenureMonths === 0 ? dispPrice : 0;
+            return {
+                emi: 0, effectiveEmi: 0, isZero: true,
+                principal: base, totalInterest: 0, bankTotal: base,
+                taxInterest: 0, procCost: 0, addCharges: 0,
+                totalOutflow: base, savings: 0
+            };
         }
 
         const monthlyRate = ratePAnnum / 12;
-        let emi = 0, totalInterest = 0;
+        let emi = 0, totalInterest = 0, bankTotal = 0, totalOutflow = 0;
+        const procCost = procFee * (1 + gstRate);
 
-        if (loanType === "Y") {
+        if (loanType === "NCE") {
+            emi = principal / tenureMonths;
+            totalInterest = (emi * tenureMonths) - (monthlyRate === 0 ? principal : (emi * (1 - Math.pow(1 + monthlyRate, -tenureMonths)) / monthlyRate));
+            bankTotal = principal; // Total billed by bank across EMIs before GST & fees
+            const taxInterest = totalInterest * gstRate;
+            totalOutflow = bankTotal + taxInterest + procCost + addCharges;
+
+            return {
+                emi, effectiveEmi: totalOutflow / tenureMonths, isZero: false, principal, totalInterest,
+                bankTotal, taxInterest, procCost, addCharges, totalOutflow, savings: dispPrice - totalOutflow
+            };
+        } else if (loanType === "Y") {
             totalInterest = principal * tenureMonths * monthlyRate;
             emi = (principal + totalInterest) / tenureMonths;
         } else {
@@ -226,25 +457,37 @@
             totalInterest = (emi * tenureMonths) - principal;
         }
 
+        bankTotal = principal + totalInterest;
         const taxInterest = totalInterest * gstRate;
-        const procCost = procFee * (1 + gstRate);
-        const totalOutflow = principal + totalInterest + taxInterest + procCost + addCharges;
-        
+        totalOutflow = bankTotal + taxInterest + procCost + addCharges;
+
         return {
             emi, effectiveEmi: totalOutflow / tenureMonths, isZero: false, principal, totalInterest,
-            taxInterest, procCost, addCharges, totalOutflow, savings: dispPrice - totalOutflow
+            bankTotal, taxInterest, procCost, addCharges, totalOutflow, savings: dispPrice - totalOutflow
         };
     }
 
+    function updateModeLabels() {
+        const isNCE = loanTypeEl.value === "NCE";
+        const hintHtml = `<span class="eval-hint" id="hint_principal">${document.getElementById('hint_principal')?.innerText || ''}</span>`;
+        document.getElementById('principalLabel').innerHTML = (isNCE ? "Net Payable / Loan (₹)" : "Principal (After discounts) (₹)") + hintHtml;
+        document.getElementById('rowPrincipalLabel').innerText = isNCE ? "Net Loan Billed" : "Base Principal";
+        document.getElementById('rowInterestLabel').innerText = isNCE ? "Implied Interest (Discounted)" : "Interest";
+        document.getElementById('rowBankTotalLabel').innerText = isNCE ? "Total Billed by Bank (Pre-Tax)" : "Total Principal + Interest";
+        document.getElementById('resEmiLabel').innerText = isNCE ? "No-Cost EMI" : "Bank EMI";
+    }
+
     function calculateAndRender() {
+        updateModeLabels();
         saveValues();
-        const tenure = parseInt(document.getElementById('tenure').value) || 0;
+        const tenure = Math.max(0, Math.round(getNumericValue('tenure')));
         const stats = getLoanStats(tenure);
 
         document.getElementById('resEmi').innerText = stats.isZero ? "N/A" : formatCurrency(stats.emi);
         document.getElementById('resEffectiveEmi').innerText = stats.isZero ? "N/A" : formatCurrency(stats.effectiveEmi);
         document.getElementById('resPrincipal').innerText = formatCurrency(stats.principal);
         document.getElementById('resInterest').innerText = formatCurrency(stats.totalInterest);
+        document.getElementById('resBankTotal').innerText = formatCurrency(stats.bankTotal);
         document.getElementById('resTaxInterest').innerText = formatCurrency(stats.taxInterest);
         document.getElementById('resProcFee').innerText = formatCurrency(stats.procCost);
         document.getElementById('resAddCharges').innerText = formatCurrency(stats.addCharges);
@@ -257,18 +500,19 @@
         container.className = `highlight-box ${stats.savings < 0 ? 'negative' : ''}`;
         savingsEl.style.color = stats.savings >= 0 ? "var(--success)" : "var(--danger)";
 
-        updateChart(tenure);
-    }
-
-    function updateChart(activeTenure) {
         const start = Math.max(0, parseInt(document.getElementById('chartStart').value) || 0);
         const end = Math.max(start + 1, parseInt(document.getElementById('chartEnd').value) || 24);
         const step = Math.max(1, parseInt(document.getElementById('chartStep').value) || 1);
 
         const tenures = [];
         for (let i = start; i <= end; i += step) tenures.push(i);
-
         const statsData = tenures.map(t => getLoanStats(t));
+
+        updateChart(tenures, statsData, tenure);
+        updateTable(tenures, statsData, tenure);
+    }
+
+    function updateChart(tenures, statsData, activeTenure) {
         const savingsData = statsData.map(s => s.savings);
         const bgColors = tenures.map(t => t === activeTenure ? '#2563eb' : 'rgba(37, 99, 235, 0.2)');
         const radii = tenures.map(t => t === activeTenure ? 6 : 3);
@@ -325,6 +569,44 @@
                 }
             });
         }
+    }
+
+    function updateTable(tenures, statsData, activeTenure) {
+        const selectedCols = Array.from(document.querySelectorAll('#colPickerMenu input:checked')).map(cb => cb.value);
+        document.getElementById('colCountBadge').innerText = selectedCols.length;
+        const container = document.getElementById('comparisonTableContainer');
+
+        if (selectedCols.length === 0) {
+            container.innerHTML = '<div class="empty-table-msg">Choose items from "Select Columns" above to view a month-by-month comparison table.</div>';
+            return;
+        }
+
+        let html = '<table><thead><tr><th>Months</th>';
+        selectedCols.forEach(colKey => {
+            html += `<th>${COLUMN_DEFS[colKey].label}</th>`;
+        });
+        html += '</tr></thead><tbody>';
+
+        tenures.forEach((t, idx) => {
+            const s = statsData[idx];
+            const rowClass = t === activeTenure ? ' class="active-tenure-row"' : '';
+            html += `<tr${rowClass}><td>${t === 0 ? '0 (Cash)' : t + ' mo'}</td>`;
+            selectedCols.forEach(colKey => {
+                const def = COLUMN_DEFS[colKey];
+                const rawVal = s[colKey];
+                if (def.naOnZero && s.isZero) {
+                    html += '<td>N/A</td>';
+                } else {
+                    const formatted = def.isCurrency ? formatCurrency(rawVal) : rawVal;
+                    const cls = def.colorSign ? (rawVal >= 0 ? ' class="pos-val"' : ' class="neg-val"') : '';
+                    html += `<td${cls}>${formatted}</td>`;
+                }
+            });
+            html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
     }
 
     // Init
